@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ГеоЖурнал" />
-  <meta name="description" content="Полевой журнал геодезиста: учёт объектов, времени и выполненных работ" />
+  <meta name="description" content="Онлайн полевой журнал геодезиста: команда, несколько аккаунтов, учёт объектов, времени и работ" />
   <title>ГеоЖурнал — Полевой учёт геодезиста</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -15,369 +15,602 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Верхняя шапка -->
-  <header class="app-header">
-    <div class="header-brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="9" r="5"></circle>
-          <circle cx="12" cy="9" r="1.5"></circle>
-          <path d="M12 14v7"></path>
-          <path d="M12 14l-6 7"></path>
-          <path d="M12 14l6 7"></path>
-        </svg>
-      </div>
-      <div>
-        <h1 class="brand-title">ГеоЖурнал</h1>
-        <p class="brand-subtitle" id="header-date-label">Сегодня</p>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <div class="today-pill" id="header-today-pill" title="Всего времени за сегодня">
-        <span class="today-pill-label">Сегодня:</span>
-        <strong id="header-today-total">0 ч 00 м</strong>
-      </div>
-      <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Переключить тему" title="Светлая / тёмная тема (для солнца)">
-        <span id="theme-icon">☀️</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Плавающая плашка активного таймера, если пользователь перешёл на другую вкладку -->
-  <div class="floating-timer-bar hidden" id="floating-timer-bar">
-    <div class="floating-timer-info" id="floating-timer-click">
-      <span class="pulse-dot"></span>
-      <div class="floating-timer-text">
-        <strong id="floating-timer-site">Объект не выбран</strong>
-        <span id="floating-timer-clock">00:00:00</span>
-      </div>
-    </div>
-    <button type="button" class="btn-floating-stop" id="btn-floating-stop">Завершить</button>
-  </div>
-
-  <!-- Основной контейнер вкладок -->
-  <main class="app-main">
-    <!-- ВКЛАДКА 1: ЗАПИСЬ ВЫЕЗДА -->
-    <section class="tab-view active" id="view-work" aria-label="Запись выезда">
-      <!-- Переключатель режима: Вручную (по умолчанию) / Таймер -->
-      <div class="mode-switch" role="tablist" aria-label="Режим записи времени">
-        <button type="button" class="mode-btn active" id="mode-btn-manual" data-mode="manual" role="tab" aria-selected="true">
-          ✍️ Ввести вручную
-        </button>
-        <button type="button" class="mode-btn" id="mode-btn-timer" data-mode="timer" role="tab" aria-selected="false">
-          ⏱ Живой таймер
+  <!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ / ДОБАВЛЕНИЯ АККАУНТА -->
+  <section class="auth-screen hidden" id="auth-screen" aria-label="Вход в аккаунт">
+    <div class="auth-card card">
+      <div class="auth-top-bar">
+        <button type="button" class="link-btn hidden" id="btn-auth-back">← Вернуться в аккаунт</button>
+        <button type="button" class="icon-btn" id="btn-auth-theme-toggle" aria-label="Переключить тему">
+          <span id="auth-theme-icon">☀️</span>
         </button>
       </div>
 
-      <div class="card main-form-card" id="work-form-card">
-        <!-- БЛОК 1: ВЫБОР ОБЪЕКТА -->
-        <div class="form-section">
-          <div class="section-header">
-            <label class="section-label">1. Объект</label>
-            <button type="button" class="link-btn" id="btn-toggle-new-site">+ Новый объект</button>
-          </div>
+      <div class="auth-brand">
+        <div class="brand-icon auth-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="9" r="5"></circle>
+            <circle cx="12" cy="9" r="1.5"></circle>
+            <path d="M12 14v7"></path>
+            <path d="M12 14l-6 7"></path>
+            <path d="M12 14l6 7"></path>
+          </svg>
+        </div>
+        <h1 class="auth-title">ГеоЖурнал Онлайн</h1>
+        <p class="auth-subtitle" id="auth-subtitle">Облачный учёт выездов и командные отчёты</p>
+      </div>
 
-          <!-- Быстрые кнопки объектов -->
-          <div class="site-chips-container" id="quick-site-chips"></div>
+      <div class="mode-switch mt-12" role="tablist" aria-label="Вход или регистрация">
+        <button type="button" class="mode-btn active" id="auth-tab-login" data-auth-mode="login" role="tab" aria-selected="true">
+          Вход
+        </button>
+        <button type="button" class="mode-btn" id="auth-tab-register" data-auth-mode="register" role="tab" aria-selected="false">
+          Регистрация
+        </button>
+      </div>
 
-          <!-- Форма быстрого добавления нового объекта -->
-          <div class="inline-box hidden" id="inline-new-site-box">
-            <input type="text" class="input-field" id="new-site-name-input" placeholder="Название (напр. ЖК Солнечный, корп. 3)" autocomplete="off" />
-            <input type="text" class="input-field mt-8" id="new-site-note-input" placeholder="Адрес / прораб / примечание (необязательно)" autocomplete="off" />
-            <div class="inline-box-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new-site">Отмена</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-save-new-site">Добавить и выбрать</button>
-            </div>
-          </div>
+      <div class="auth-info-banner hidden" id="auth-first-admin-hint">
+        👑 Первый созданный аккаунт автоматически станет <strong>руководителем</strong> команды.
+      </div>
+
+      <form id="auth-form" class="mt-10" novalidate>
+        <div class="form-group hidden" id="auth-name-group">
+          <label for="auth-name-input">Имя и фамилия</label>
+          <input type="text" class="input-field" id="auth-name-input" placeholder="Например: Максим" autocomplete="name" />
         </div>
 
-        <!-- БЛОК 2А: ЖИВОЙ ТАЙМЕР -->
-        <div class="form-section hidden" id="timer-section">
-          <div class="section-header">
-            <label class="section-label">2. Время на объекте</label>
-            <span class="status-badge" id="timer-status-badge">Ожидание старта</span>
+        <div class="form-group mt-10">
+          <label for="auth-email-input">Email</label>
+          <input type="email" class="input-field" id="auth-email-input" placeholder="name@example.com" autocomplete="username" required />
+        </div>
+
+        <div class="form-group mt-10">
+          <label for="auth-password-input">Пароль</label>
+          <input type="password" class="input-field" id="auth-password-input" placeholder="Минимум 6 символов" autocomplete="current-password" required />
+        </div>
+
+        <div class="auth-error hidden mt-10" id="auth-error-box" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary w-full mt-12" id="btn-auth-submit">
+          Войти в аккаунт
+        </button>
+      </form>
+
+      <!-- Быстрый вход в уже сохранённые на устройстве аккаунты -->
+      <div class="saved-accounts-block hidden mt-14" id="auth-saved-accounts-block">
+        <div class="section-label">Сохранённые аккаунты на устройстве</div>
+        <div id="auth-saved-accounts-list" class="saved-accounts-list mt-8"></div>
+      </div>
+
+      <!-- Опциональный адрес сервера (для отдельного хостинга / GitHub Pages) -->
+      <details class="server-config-details mt-14">
+        <summary>Настройка адреса сервера</summary>
+        <div class="mt-8">
+          <p class="card-desc">Оставьте пустым, если открыли сайт прямо с вашего Ubuntu-сервера. Если открыли через GitHub Pages, укажите URL сервера (например, <code>https://geo.example.com</code>).</p>
+          <div class="row-gap-8 mt-8">
+            <input type="url" class="input-field" id="auth-server-url-input" placeholder="https://your-server.example.com" autocomplete="off" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-server-url">ОК</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+  <div id="app-shell" class="hidden">
+    <!-- Верхняя шапка -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="9" r="5"></circle>
+            <circle cx="12" cy="9" r="1.5"></circle>
+            <path d="M12 14v7"></path>
+            <path d="M12 14l-6 7"></path>
+            <path d="M12 14l6 7"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ГеоЖурнал</h1>
+          <p class="brand-subtitle" id="header-date-label">Сегодня</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="today-pill" id="header-today-pill" title="Всего времени за сегодня">
+          <span class="today-pill-label">Сегодня:</span>
+          <strong id="header-today-total">0 ч 00 м</strong>
+        </div>
+        <button type="button" class="account-pill-btn" id="btn-account-header" aria-label="Аккаунт и переключение" title="Аккаунт и статус синхронизации">
+          <span class="sync-dot online" id="sync-status-dot"></span>
+          <span class="account-initials" id="header-account-initials">??</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Переключить тему" title="Светлая / тёмная тема (для солнца)">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Баннер статуса офлайн / несинхронизированных изменений -->
+    <div class="sync-banner hidden" id="sync-banner">
+      <span id="sync-banner-text">Офлайн-режим: данные сохранятся при появлении сети</span>
+      <button type="button" class="btn-sync-now" id="btn-sync-banner-retry">Обновить</button>
+    </div>
+
+    <!-- Плавающая плашка активного таймера -->
+    <div class="floating-timer-bar hidden" id="floating-timer-bar">
+      <div class="floating-timer-info" id="floating-timer-click">
+        <span class="pulse-dot"></span>
+        <div class="floating-timer-text">
+          <strong id="floating-timer-site">Объект не выбран</strong>
+          <span id="floating-timer-clock">00:00:00</span>
+        </div>
+      </div>
+      <button type="button" class="btn-floating-stop" id="btn-floating-stop">Завершить</button>
+    </div>
+
+    <!-- Основной контейнер вкладок -->
+    <main class="app-main">
+      <!-- Баннер переноса старых локальных данных в облако -->
+      <div class="card migration-banner hidden mb-12" id="legacy-migration-banner">
+        <div class="section-header">
+          <strong class="migration-title">📦 Найдены старые локальные записи на этом телефоне</strong>
+          <button type="button" class="link-btn" id="btn-dismiss-migration">Скрыть</button>
+        </div>
+        <p class="card-desc" id="legacy-migration-desc">Можно перенести ваши прошлые объекты и выезды в облачный аккаунт в один клик.</p>
+        <button type="button" class="btn btn-primary btn-sm w-full mt-8" id="btn-run-legacy-migration">
+          ⬆️ Перенести данные в облако
+        </button>
+      </div>
+
+      <!-- ВКЛАДКА 1: ЗАПИСЬ ВЫЕЗДА -->
+      <section class="tab-view active" id="view-work" aria-label="Запись выезда">
+        <!-- Переключатель режима: Вручную (по умолчанию) / Таймер -->
+        <div class="mode-switch" role="tablist" aria-label="Режим записи времени">
+          <button type="button" class="mode-btn active" id="mode-btn-manual" data-mode="manual" role="tab" aria-selected="true">
+            ✍️ Ввести вручную
+          </button>
+          <button type="button" class="mode-btn" id="mode-btn-timer" data-mode="timer" role="tab" aria-selected="false">
+            ⏱ Живой таймер
+          </button>
+        </div>
+
+        <div class="card main-form-card" id="work-form-card">
+          <!-- БЛОК 1: ВЫБОР ОБЪЕКТА -->
+          <div class="form-section">
+            <div class="section-header">
+              <label class="section-label">1. Объект</label>
+              <button type="button" class="link-btn" id="btn-toggle-new-site">+ Новый объект</button>
+            </div>
+
+            <div class="site-chips-container" id="quick-site-chips"></div>
+
+            <div class="inline-box hidden" id="inline-new-site-box">
+              <input type="text" class="input-field" id="new-site-name-input" placeholder="Название (напр. ЖК Солнечный, корп. 3)" autocomplete="off" />
+              <input type="text" class="input-field mt-8" id="new-site-address-input" placeholder="Адрес для расчёта км (напр. Keskuskatu 5, Espoo)" autocomplete="off" />
+              <input type="text" class="input-field mt-8" id="new-site-note-input" placeholder="Прораб или примечание (необязательно)" autocomplete="off" />
+              <div class="inline-box-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new-site">Отмена</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-new-site">Добавить и выбрать</button>
+              </div>
+            </div>
           </div>
 
-          <div class="timer-display-box" id="timer-display-box">
-            <div class="timer-digits" id="timer-digits">00:00:00</div>
-            <div class="timer-meta hidden" id="timer-meta">
-              <span>Начало: <strong id="timer-start-label">--:--</strong></span>
-              <button type="button" class="btn-inline-edit" id="btn-edit-timer-start">Изменить время старта</button>
+          <!-- БЛОК 2А: ЖИВОЙ ТАЙМЕР -->
+          <div class="form-section hidden" id="timer-section">
+            <div class="section-header">
+              <label class="section-label">2. Время на объекте</label>
+              <span class="status-badge" id="timer-status-badge">Ожидание старта</span>
             </div>
-            <!-- Редактирование старта на ходу (если забыл включить сразу по приезду) -->
-            <div class="timer-start-Adjust hidden" id="timer-start-adjust-box">
-              <label class="small-label">Фактическое время приезда:</label>
+
+            <div class="timer-display-box" id="timer-display-box">
+              <div class="timer-digits" id="timer-digits">00:00:00</div>
+              <div class="timer-meta hidden" id="timer-meta">
+                <span>Начало: <strong id="timer-start-label">--:--</strong></span>
+                <button type="button" class="btn-inline-edit" id="btn-edit-timer-start">Изменить время старта</button>
+              </div>
+              <div class="timer-start-Adjust hidden" id="timer-start-adjust-box">
+                <label class="small-label">Фактическое время приезда:</label>
+                <div class="row-gap-8">
+                  <input type="time" class="input-field" id="timer-custom-start-time" />
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-apply-timer-start">ОК</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button type="button" class="btn btn-start-timer" id="btn-start-timer">
+                <span class="btn-icon">▶</span> НАЧАТЬ НА ОБЪЕКТЕ
+              </button>
+              <div class="timer-running-actions hidden" id="timer-running-actions">
+                <button type="button" class="btn btn-stop-timer" id="btn-stop-timer">
+                  <span class="btn-icon">⏹</span> ЗАВЕРШИТЬ И СОХРАНИТЬ
+                </button>
+                <button type="button" class="btn btn-danger-outline" id="btn-cancel-timer" title="Сбросить таймер без сохранения">
+                  Сброс
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- БЛОК 2Б: РУЧНОЙ ВВОД ВРЕМЕНИ -->
+          <div class="form-section" id="manual-time-section">
+            <div class="section-header">
+              <label class="section-label">2. Дата и время</label>
+              <div class="quick-date-pills">
+                <button type="button" class="mini-pill active" id="btn-date-today">Сегодня</button>
+                <button type="button" class="mini-pill" id="btn-date-yesterday">Вчера</button>
+              </div>
+            </div>
+
+            <div class="manual-date-row">
+              <input type="date" class="input-field" id="manual-date-input" />
+            </div>
+
+            <div class="sub-mode-tabs mt-10">
+              <button type="button" class="sub-tab active" id="subtab-duration" data-submode="duration">Потрачено часов</button>
+              <button type="button" class="sub-tab" id="subtab-interval" data-submode="interval">Интервал (С — До)</button>
+            </div>
+
+            <div id="manual-duration-box" class="mt-10">
+              <div class="duration-presets" id="duration-presets">
+                <button type="button" class="preset-chip" data-mins="30">0.5 ч</button>
+                <button type="button" class="preset-chip" data-mins="60">1 ч</button>
+                <button type="button" class="preset-chip" data-mins="90">1.5 ч</button>
+                <button type="button" class="preset-chip active" data-mins="120">2 ч</button>
+                <button type="button" class="preset-chip" data-mins="180">3 ч</button>
+                <button type="button" class="preset-chip" data-mins="240">4 ч</button>
+                <button type="button" class="preset-chip" data-mins="360">6 ч</button>
+                <button type="button" class="preset-chip" data-mins="480">8 ч</button>
+              </div>
+              <div class="duration-inputs-row mt-8">
+                <div class="input-group">
+                  <label for="manual-hours-input">Часы</label>
+                  <input type="number" min="0" max="24" step="1" class="input-field text-center" id="manual-hours-input" value="2" inputmode="numeric" />
+                </div>
+                <div class="input-group">
+                  <label for="manual-mins-input">Минуты</label>
+                  <input type="number" min="0" max="59" step="5" class="input-field text-center" id="manual-mins-input" value="0" inputmode="numeric" />
+                </div>
+              </div>
+            </div>
+
+            <div id="manual-interval-box" class="mt-10 hidden">
+              <div class="duration-inputs-row">
+                <div class="input-group">
+                  <label for="manual-start-time">Приехал (С)</label>
+                  <input type="time" class="input-field text-center" id="manual-start-time" value="09:00" />
+                </div>
+                <div class="input-group">
+                  <label for="manual-end-time">Уехал (До)</label>
+                  <input type="time" class="input-field text-center" id="manual-end-time" value="11:00" />
+                </div>
+              </div>
+              <p class="calc-duration-hint" id="interval-calc-hint">Итого: <strong>2 ч 00 мин</strong></p>
+            </div>
+          </div>
+
+          <!-- БЛОК 3: ЧТО ДЕЛАЛ -->
+          <div class="form-section">
+            <div class="section-header">
+              <label class="section-label">3. Что делал на объекте</label>
+              <button type="button" class="link-btn" id="btn-toggle-new-tag">+ Свой шаблон</button>
+            </div>
+
+            <div class="tags-container" id="work-tags-container"></div>
+
+            <div class="inline-box hidden" id="inline-new-tag-box">
               <div class="row-gap-8">
-                <input type="time" class="input-field" id="timer-custom-start-time" />
-                <button type="button" class="btn btn-primary btn-sm" id="btn-apply-timer-start">ОК</button>
+                <input type="text" class="input-field" id="new-tag-input" placeholder="Напр. Проверка опалубки" autocomplete="off" />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-new-tag">Добавить</button>
               </div>
+            </div>
+
+            <textarea
+              class="input-field textarea-field mt-10"
+              id="work-note-input"
+              rows="2"
+              placeholder="Комментарий: оси, этаж, секция, объём, кому сдал..."
+            ></textarea>
+          </div>
+
+          <button type="button" class="btn btn-save-manual" id="btn-save-manual">
+            💾 СОХРАНИТЬ ЗАПИСЬ ОБЪЕКТА
+          </button>
+        </div>
+
+        <!-- БЛОК: ОБЩЕЕ РАБОЧЕЕ ВРЕМЯ ЗА ДЕНЬ С ДОРОГОЙ -->
+        <div class="card workday-card mt-12" id="workday-card">
+          <div class="section-header">
+            <div>
+              <span class="section-label">🚗 Рабочий день (с учётом дороги)</span>
+              <div class="workday-date-sub" id="workday-date-label">За сегодня</div>
+            </div>
+            <span class="entry-duration-badge" id="workday-total-badge">0 ч 00 м</span>
+          </div>
+
+          <div class="duration-inputs-row mt-8">
+            <div class="input-group">
+              <label for="workday-start-time">Начало дня (С)</label>
+              <input type="time" class="input-field text-center" id="workday-start-time" value="07:00" />
+            </div>
+            <div class="input-group">
+              <label for="workday-end-time">Конец дня (До)</label>
+              <input type="time" class="input-field text-center" id="workday-end-time" value="15:30" />
             </div>
           </div>
 
-          <div class="timer-controls">
-            <button type="button" class="btn btn-start-timer" id="btn-start-timer">
-              <span class="btn-icon">▶</span> НАЧАТЬ НА ОБЪЕКТЕ
+          <div class="workday-km-row mt-10">
+            <div class="input-group">
+              <label for="workday-km-input">Пробег за день (км)</label>
+              <input type="number" min="0" step="0.5" class="input-field text-center" id="workday-km-input" placeholder="0" inputmode="decimal" />
+            </div>
+            <button type="button" class="btn btn-secondary btn-calc-km" id="btn-calc-workday-km" title="Посчитать пробег по адресам объектов за этот день">
+              🗺️ Посчитать км
             </button>
-            <div class="timer-running-actions hidden" id="timer-running-actions">
-              <button type="button" class="btn btn-stop-timer" id="btn-stop-timer">
-                <span class="btn-icon">⏹</span> ЗАВЕРШИТЬ И СОХРАНИТЬ
-              </button>
-              <button type="button" class="btn btn-danger-outline" id="btn-cancel-timer" title="Сбросить таймер без сохранения">
-                Сброс
-              </button>
-            </div>
+          </div>
+          <div class="workday-route-summary hidden mt-6" id="workday-route-summary"></div>
+
+          <div class="workday-actions mt-10">
+            <button type="button" class="btn btn-primary btn-sm w-full" id="btn-save-workday">
+              ✓ Сохранить день и пробег
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-clear-workday" title="Очистить данные дня">
+              ✕
+            </button>
           </div>
         </div>
 
-        <!-- БЛОК 2Б: РУЧНОЙ ВВОД ВРЕМЕНИ -->
-        <div class="form-section" id="manual-time-section">
+        <!-- СВОДКА ЗА СЕГОДНЯ ПО ОБЪЕКТАМ -->
+        <div class="today-section">
+          <div class="section-title-row">
+            <h2 class="section-heading">Мои объекты за сегодня</h2>
+            <span class="subtle-count" id="today-entries-count"></span>
+          </div>
+          <div id="today-entries-list" class="entries-list"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: ЖУРНАЛ И ОТЧЁТЫ -->
+      <section class="tab-view" id="view-history" aria-label="Журнал и отчёты">
+        <div class="card filter-card">
+          <label class="section-label">Период отчёта</label>
+          <div class="period-chips" id="period-chips">
+            <button type="button" class="period-chip" data-period="today">Сегодня</button>
+            <button type="button" class="period-chip" data-period="yesterday">Вчера</button>
+            <button type="button" class="period-chip active" data-period="week">Неделя</button>
+            <button type="button" class="period-chip" data-period="month">Месяц</button>
+            <button type="button" class="period-chip" data-period="all">Все</button>
+            <button type="button" class="period-chip" data-period="custom">Даты...</button>
+          </div>
+
+          <div class="custom-dates-row hidden mt-10" id="custom-dates-row">
+            <div class="input-group">
+              <label for="filter-date-from">С даты</label>
+              <input type="date" class="input-field" id="filter-date-from" />
+            </div>
+            <div class="input-group">
+              <label for="filter-date-to">По дату</label>
+              <input type="date" class="input-field" id="filter-date-to" />
+            </div>
+          </div>
+
+          <!-- Фильтр по сотруднику (только для руководителя) -->
+          <div class="mt-10 hidden" id="history-user-filter-box">
+            <label class="section-label" for="filter-user-select">Сотрудник</label>
+            <select class="input-field select-field mt-4" id="filter-user-select">
+              <option value="all">Все сотрудники (команда)</option>
+            </select>
+          </div>
+
+          <div class="mt-10">
+            <label class="section-label" for="filter-site-select">Фильтр по объекту</label>
+            <select class="input-field select-field mt-4" id="filter-site-select">
+              <option value="all">Все объекты</option>
+            </select>
+          </div>
+
+          <div class="stats-grid mt-12">
+            <div class="stat-box highlight">
+              <span class="stat-label" id="stat-total-label">Всего времени за период</span>
+              <strong class="stat-value" id="stat-total-time">0 ч 00 м</strong>
+              <span class="stat-sub" id="stat-total-decimal">0.0 ч</span>
+            </div>
+            <div class="stat-box hidden" id="stat-km-box">
+              <span class="stat-label">Пробег за период</span>
+              <strong class="stat-value" id="stat-total-km">0 км</strong>
+              <span class="stat-sub">по дням</span>
+            </div>
+          </div>
+
+          <div class="export-actions mt-12">
+            <button type="button" class="btn btn-report" id="btn-open-text-report">
+              📋 Отчёт для WhatsApp / TG
+            </button>
+            <button type="button" class="btn btn-excel" id="btn-export-csv">
+              📊 Выгрузить Excel (CSV)
+            </button>
+          </div>
+        </div>
+
+        <!-- Сводка по сотрудникам (для руководителя при выборе "Все сотрудники") -->
+        <div class="card mt-12 hidden" id="period-users-breakdown-card">
           <div class="section-header">
-            <label class="section-label">2. Дата и время</label>
-            <div class="quick-date-pills">
-              <button type="button" class="mini-pill active" id="btn-date-today">Сегодня</button>
-              <button type="button" class="mini-pill" id="btn-date-yesterday">Вчера</button>
-            </div>
+            <h3 class="card-Title">Распределение часов по сотрудникам</h3>
           </div>
-
-          <div class="manual-date-row">
-            <input type="date" class="input-field" id="manual-date-input" />
-          </div>
-
-          <!-- Подпереключатель: По часам или С—До -->
-          <div class="sub-mode-tabs mt-10">
-            <button type="button" class="sub-tab active" id="subtab-duration" data-submode="duration">Потрачено часов</button>
-            <button type="button" class="sub-tab" id="subtab-interval" data-submode="interval">Интервал (С — До)</button>
-          </div>
-
-          <!-- Вариант 1: Быстрый выбор длительности (часы / минуты) -->
-          <div id="manual-duration-box" class="mt-10">
-            <div class="duration-presets" id="duration-presets">
-              <button type="button" class="preset-chip" data-mins="30">0.5 ч</button>
-              <button type="button" class="preset-chip" data-mins="60">1 ч</button>
-              <button type="button" class="preset-chip" data-mins="90">1.5 ч</button>
-              <button type="button" class="preset-chip active" data-mins="120">2 ч</button>
-              <button type="button" class="preset-chip" data-mins="180">3 ч</button>
-              <button type="button" class="preset-chip" data-mins="240">4 ч</button>
-              <button type="button" class="preset-chip" data-mins="360">6 ч</button>
-              <button type="button" class="preset-chip" data-mins="480">8 ч</button>
-            </div>
-            <div class="duration-inputs-row mt-8">
-              <div class="input-group">
-                <label for="manual-hours-input">Часы</label>
-                <input type="number" min="0" max="24" step="1" class="input-field text-center" id="manual-hours-input" value="2" inputmode="numeric" />
-              </div>
-              <div class="input-group">
-                <label for="manual-mins-input">Минуты</label>
-                <input type="number" min="0" max="59" step="5" class="input-field text-center" id="manual-mins-input" value="0" inputmode="numeric" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Вариант 2: Интервал С — До -->
-          <div id="manual-interval-box" class="mt-10 hidden">
-            <div class="duration-inputs-row">
-              <div class="input-group">
-                <label for="manual-start-time">Приехал (С)</label>
-                <input type="time" class="input-field text-center" id="manual-start-time" value="09:00" />
-              </div>
-              <div class="input-group">
-                <label for="manual-end-time">Уехал (До)</label>
-                <input type="time" class="input-field text-center" id="manual-end-time" value="11:00" />
-              </div>
-            </div>
-            <p class="calc-duration-hint" id="interval-calc-hint">Итого: <strong>2 ч 00 мин</strong></p>
-          </div>
+          <div id="period-users-breakdown" class="sites-breakdown-list"></div>
         </div>
 
-        <!-- БЛОК 3: ЧТО ДЕЛАЛ (ТЕГИ + ОПИСАНИЕ) -->
-        <div class="form-section">
+        <!-- Сводка по объектам за период -->
+        <div class="card mt-12" id="period-sites-breakdown-card">
           <div class="section-header">
-            <label class="section-label">3. Что делал на объекте</label>
-            <button type="button" class="link-btn" id="btn-toggle-new-tag">+ Свой шаблон</button>
+            <h3 class="card-Title">Распределение часов по объектам</h3>
+          </div>
+          <div id="period-sites-breakdown" class="sites-breakdown-list"></div>
+        </div>
+
+        <!-- Список записей за период -->
+        <div class="mt-14">
+          <div class="section-title-row">
+            <h2 class="section-heading">Записи за период</h2>
+          </div>
+          <div id="history-entries-list" class="entries-list"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: ОБЪЕКТЫ И ШАБЛОНЫ -->
+      <section class="tab-view" id="view-sites" aria-label="Справочник объектов и шаблоны">
+        <div class="card">
+          <div class="section-header">
+            <h2 class="card-Title">Общие строительные объекты</h2>
+            <span class="subtle-count" id="sites-total-count">0</span>
+          </div>
+          <p class="card-desc">Общий справочник для всей команды. Укажите адрес объекта, чтобы автоматически считать километры по дорогам.</p>
+
+          <div class="add-site-form mt-10">
+            <input type="text" class="input-field" id="dir-site-name" placeholder="Название нового объекта..." autocomplete="off" />
+            <input type="text" class="input-field mt-8" id="dir-site-address" placeholder="Адрес объекта (напр. Keskuskatu 5, Espoo)" autocomplete="off" />
+            <input type="text" class="input-field mt-8" id="dir-site-note" placeholder="Прораб или комментарий (необязательно)" autocomplete="off" />
+            <button type="button" class="btn btn-primary mt-8 w-full" id="btn-dir-add-site">+ Добавить объект в справочник</button>
           </div>
 
-          <div class="tags-container" id="work-tags-container"></div>
+          <div id="directory-sites-list" class="directory-list mt-12"></div>
+        </div>
 
-          <!-- Мини-форма добавления своего шаблона работы -->
-          <div class="inline-box hidden" id="inline-new-tag-box">
-            <div class="row-gap-8">
-              <input type="text" class="input-field" id="new-tag-input" placeholder="Напр. Проверка опалубки" autocomplete="off" />
-              <button type="button" class="btn btn-primary btn-sm" id="btn-save-new-tag">Добавить</button>
+        <div class="card mt-12">
+          <div class="section-header">
+            <h2 class="card-Title">Шаблоны видов работ</h2>
+            <button type="button" class="link-btn" id="btn-reset-default-tags">Вернуть стандартные</button>
+          </div>
+          <p class="card-desc">Общие быстрые кнопки для заполнения поля «Что делал» в один тап.</p>
+
+          <div class="row-gap-8 mt-10">
+            <input type="text" class="input-field" id="dir-tag-name" placeholder="Новый вид работ (напр. Крен колонн)" autocomplete="off" />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-dir-add-tag">Добавить</button>
+          </div>
+
+          <div id="directory-tags-list" class="tags-manage-list mt-12"></div>
+        </div>
+
+        <div class="card mt-12">
+          <h2 class="card-Title">Резервная копия и импорт (.json)</h2>
+          <p class="card-desc">Данные хранятся онлайн на вашем сервере и кешируются на телефоне для работы без сети. Вы также можете скачать локальную копию или загрузить записи из файла в облако.</p>
+          <div class="export-actions mt-10">
+            <button type="button" class="btn btn-secondary" id="btn-backup-export">⬇️ Скачать резервную копию (.json)</button>
+            <label class="btn btn-secondary file-label-btn">
+              ⬆️ Импортировать из копии (.json) в облако
+              <input type="file" id="input-backup-import" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: КОМАНДА И АККАУНТЫ -->
+      <section class="tab-view" id="view-team" aria-label="Команда и аккаунты">
+        <!-- Текущий аккаунт -->
+        <div class="card">
+          <div class="account-hero">
+            <div class="account-avatar-lg" id="team-my-avatar">??</div>
+            <div class="account-hero-info">
+              <div class="account-hero-name" id="team-my-name">Пользователь</div>
+              <div class="account-hero-email" id="team-my-email">email@example.com</div>
+              <div class="account-hero-badges mt-6">
+                <span class="role-badge" id="team-my-role-badge">Сотрудник</span>
+                <span class="sync-badge" id="team-sync-status-badge">🟢 Онлайн</span>
+              </div>
             </div>
           </div>
 
-          <textarea
-            class="input-field textarea-field mt-10"
-            id="work-note-input"
-            rows="2"
-            placeholder="Комментарий: оси, этаж, секция, объём, кому сдал..."
-          ></textarea>
-        </div>
-
-        <!-- Кнопка сохранения для ручного режима -->
-        <button type="button" class="btn btn-save-manual" id="btn-save-manual">
-          💾 СОХРАНИТЬ ЗАПИСЬ ОБЪЕКТА
-        </button>
-      </div>
-
-      <!-- БЛОК: ОБЩЕЕ РАБОЧЕЕ ВРЕМЯ ЗА ДЕНЬ С ДОРОГОЙ -->
-      <div class="card workday-card mt-12" id="workday-card">
-        <div class="section-header">
-          <div>
-            <span class="section-label">🚗 Рабочий день (с учётом дороги)</span>
-            <div class="workday-date-sub" id="workday-date-label">За сегодня</div>
-          </div>
-          <span class="entry-duration-badge" id="workday-total-badge">0 ч 00 м</span>
-        </div>
-
-        <div class="duration-inputs-row mt-8">
-          <div class="input-group">
-            <label for="workday-start-time">Начало дня (С)</label>
-            <input type="time" class="input-field text-center" id="workday-start-time" value="07:00" />
-          </div>
-          <div class="input-group">
-            <label for="workday-end-time">Конец дня (До)</label>
-            <input type="time" class="input-field text-center" id="workday-end-time" value="15:30" />
+          <div class="account-actions-grid mt-12">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-team-sync-now">🔄 Синхронизировать</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-team-open-switcher">👥 Сменить аккаунт</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-team-edit-profile">⚙️ Профиль / Пароль</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-team-logout">🚪 Выйти</button>
           </div>
         </div>
 
-        <div class="workday-actions mt-10">
-          <button type="button" class="btn btn-primary btn-sm w-full" id="btn-save-workday">
-            ✓ Сохранить общее время дня
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-clear-workday" title="Очистить время дня">
-            ✕
-          </button>
-        </div>
-      </div>
-
-      <!-- СВОДКА ЗА СЕГОДНЯ ПО ОБЪЕКТАМ -->
-      <div class="today-section">
-        <div class="section-title-row">
-          <h2 class="section-heading">Объекты за сегодня</h2>
-        </div>
-        <div id="today-entries-list" class="entries-list"></div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА 2: ЖУРНАЛ И ОТЧЁТЫ -->
-    <section class="tab-view" id="view-history" aria-label="Журнал и отчёты">
-      <div class="card filter-card">
-        <label class="section-label">Период отчёта</label>
-        <div class="period-chips" id="period-chips">
-          <button type="button" class="period-chip" data-period="today">Сегодня</button>
-          <button type="button" class="period-chip" data-period="yesterday">Вчера</button>
-          <button type="button" class="period-chip active" data-period="week">Неделя</button>
-          <button type="button" class="period-chip" data-period="month">Месяц</button>
-          <button type="button" class="period-chip" data-period="all">Все</button>
-          <button type="button" class="period-chip" data-period="custom">Даты...</button>
-        </div>
-
-        <div class="custom-dates-row hidden mt-10" id="custom-dates-row">
-          <div class="input-group">
-            <label for="filter-date-from">С даты</label>
-            <input type="date" class="input-field" id="filter-date-from" />
+        <!-- Сейчас на объекте (живые таймеры сотрудников — только для руководителя) -->
+        <div class="card mt-12 hidden" id="team-live-timers-card">
+          <div class="section-header">
+            <h2 class="card-Title">🟢 Сейчас на объекте</h2>
+            <span class="subtle-count" id="team-live-count">0</span>
           </div>
-          <div class="input-group">
-            <label for="filter-date-to">По дату</label>
-            <input type="date" class="input-field" id="filter-date-to" />
+          <div id="team-live-timers-list" class="directory-list"></div>
+        </div>
+
+        <!-- Управление командой (только для руководителя) -->
+        <div class="card mt-12 hidden" id="team-admin-card">
+          <div class="section-header">
+            <h2 class="card-Title">Сотрудники команды</h2>
+            <button type="button" class="link-btn" id="btn-toggle-add-user">+ Добавить сотрудника</button>
           </div>
-        </div>
+          <p class="card-desc">Руководитель видит отчёты всех сотрудников и может управлять доступом.</p>
 
-        <div class="mt-10">
-          <label class="section-label" for="filter-site-select">Фильтр по объекту</label>
-          <select class="input-field select-field mt-4" id="filter-site-select">
-            <option value="all">Все объекты</option>
-          </select>
-        </div>
-
-        <!-- Статистика за выбранный период -->
-        <div class="stats-grid mt-12">
-          <div class="stat-box highlight">
-            <span class="stat-label">Всего времени за период</span>
-            <strong class="stat-value" id="stat-total-time">0 ч 00 м</strong>
-            <span class="stat-sub" id="stat-total-decimal">0.0 ч</span>
-          </div>
-        </div>
-
-        <!-- Кнопки экспорта -->
-        <div class="export-actions mt-12">
-          <button type="button" class="btn btn-report" id="btn-open-text-report">
-            📋 Отчёт для WhatsApp / TG
-          </button>
-          <button type="button" class="btn btn-excel" id="btn-export-csv">
-            📊 Выгрузить Excel (CSV)
-          </button>
-        </div>
-      </div>
-
-      <!-- Сводка по объектам за период -->
-      <div class="card mt-12" id="period-sites-breakdown-card">
-        <div class="section-header">
-          <h3 class="card-Title">Распределение часов по объектам</h3>
-        </div>
-        <div id="period-sites-breakdown" class="sites-breakdown-list"></div>
-      </div>
-
-      <!-- Список записей за период -->
-      <div class="mt-14">
-        <div class="section-title-row">
-          <h2 class="section-heading">Записи за период</h2>
-        </div>
-        <div id="history-entries-list" class="entries-list"></div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА 3: ОБЪЕКТЫ И НАСТРОЙКИ -->
-    <section class="tab-view" id="view-sites" aria-label="Справочник объектов и настройки">
-      <!-- Справочник объектов -->
-      <div class="card">
-        <div class="section-header">
-          <h2 class="card-Title">Строительные объекты</h2>
-          <span class="subtle-count" id="sites-total-count">0</span>
-        </div>
-        <p class="card-desc">Нажмите «Начать выезд» на любом объекте, чтобы сразу перейти к записи.</p>
-
-        <div class="add-site-form mt-10">
-          <input type="text" class="input-field" id="dir-site-name" placeholder="Название нового объекта..." autocomplete="off" />
-          <input type="text" class="input-field mt-8" id="dir-site-note" placeholder="Адрес, прораб или комментарий (необязательно)" autocomplete="off" />
-          <button type="button" class="btn btn-primary mt-8 w-full" id="btn-dir-add-site">+ Добавить объект в справочник</button>
-        </div>
-
-        <div id="directory-sites-list" class="directory-list mt-12"></div>
-      </div>
-
-      <!-- Шаблоны видов работ -->
-      <div class="card mt-12">
-        <div class="section-header">
-          <h2 class="card-Title">Шаблоны видов работ</h2>
-          <button type="button" class="link-btn" id="btn-reset-default-tags">Вернуть стандартные</button>
-        </div>
-        <p class="card-desc">Быстрые кнопки для заполнения поля «Что делал» в один тап.</p>
-
-        <div class="row-gap-8 mt-10">
-          <input type="text" class="input-field" id="dir-tag-name" placeholder="Новый вид работ (напр. Крен колонн)" autocomplete="off" />
-          <button type="button" class="btn btn-primary btn-sm" id="btn-dir-add-tag">Добавить</button>
-        </div>
-
-        <div id="directory-tags-list" class="tags-manage-list mt-12"></div>
-      </div>
-
-      <!-- Резервное копирование -->
-      <div class="card mt-12">
-        <h2 class="card-Title">Сохранность данных (Резервная копия)</h2>
-        <p class="card-desc">Все записи надёжно хранятся в памяти вашего телефона и работают без интернета. Вы можете сохранить файл резервной копии или перенести данные на другое устройство.</p>
-        <div class="export-actions mt-10">
-          <button type="button" class="btn btn-secondary" id="btn-backup-export">⬇️ Скачать резервную копию (.json)</button>
-          <label class="btn btn-secondary file-label-btn">
-            ⬆️ Загрузить из копии (.json)
-            <input type="file" id="input-backup-import" accept=".json,application/json" hidden />
+          <!-- Переключатель открытой регистрации -->
+          <label class="toggle-row mt-10">
+            <span>Разрешить самостоятельную регистрацию</span>
+            <input type="checkbox" id="toggle-allow-registration" checked />
           </label>
+
+          <!-- Форма создания сотрудника руководителем -->
+          <div class="inline-box hidden" id="inline-add-user-box">
+            <input type="text" class="input-field" id="admin-new-user-name" placeholder="Имя сотрудника (напр. Иван Петров)" autocomplete="off" />
+            <input type="email" class="input-field mt-8" id="admin-new-user-email" placeholder="Email (напр. ivan@company.com)" autocomplete="off" />
+            <input type="password" class="input-field mt-8" id="admin-new-user-password" placeholder="Временный пароль (от 6 символов)" autocomplete="new-password" />
+            <select class="input-field select-field mt-8" id="admin-new-user-role">
+              <option value="worker">Сотрудник (личные записи + общие объекты)</option>
+              <option value="admin">Руководитель (видит отчёты всей команды)</option>
+            </select>
+            <div class="inline-box-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-user">Отмена</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-add-user">Создать аккаунт</button>
+            </div>
+          </div>
+
+          <div id="team-users-list" class="directory-list mt-12"></div>
         </div>
-      </div>
-    </section>
-  </main>
+
+        <!-- Состав команды (для обычного сотрудника) -->
+        <div class="card mt-12 hidden" id="team-worker-card">
+          <div class="section-header">
+            <h2 class="card-Title">Команда</h2>
+            <span class="subtle-count" id="team-worker-count">0</span>
+          </div>
+          <p class="card-desc">Ваши выезды и отчёты синхронизируются с сервером и доступны руководителю команды.</p>
+          <div id="team-worker-roster" class="directory-list mt-10"></div>
+        </div>
+
+        <!-- Сохранённые аккаунты на этом устройстве -->
+        <div class="card mt-12">
+          <div class="section-header">
+            <h2 class="card-Title">Аккаунты на этом устройстве</h2>
+            <button type="button" class="link-btn" id="btn-team-add-account">+ Добавить аккаунт</button>
+          </div>
+          <p class="card-desc">Быстрое переключение между несколькими аккаунтами в одно нажатие без повторного ввода пароля.</p>
+          <div id="team-saved-accounts-list" class="saved-accounts-list mt-10"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Нижняя панель навигации -->
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button type="button" class="nav-item active" data-target="view-work">
+        <span class="nav-icon">⏱</span>
+        <span class="nav-label">Выезд</span>
+      </button>
+      <button type="button" class="nav-item" data-target="view-history">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Журнал</span>
+      </button>
+      <button type="button" class="nav-item" data-target="view-sites">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-label">Объекты</span>
+      </button>
+      <button type="button" class="nav-item" data-target="view-team">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Команда</span>
+      </button>
+    </nav>
+  </div>
 
   <!-- МОДАЛЬНОЕ ОКНО: ЗАВЕРШЕНИЕ ТАЙМЕРА / РЕДАКТИРОВАНИЕ ЗАПИСИ -->
   <div class="modal-backdrop hidden" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -388,6 +621,7 @@
       </div>
       <div class="modal-body">
         <input type="hidden" id="modal-entry-id" />
+        <div class="modal-owner-banner hidden" id="modal-entry-owner-banner"></div>
 
         <div class="form-group">
           <label for="modal-site-select">Объект</label>
@@ -446,11 +680,12 @@
         <button type="button" class="icon-btn btn-close-modal" id="btn-close-report-modal" aria-label="Закрыть">✕</button>
       </div>
       <div class="modal-body">
-        <div class="sub-mode-tabs">
+        <div class="sub-mode-tabs report-group-tabs" id="report-group-tabs">
           <button type="button" class="sub-tab active" id="report-group-date" data-group="date">По датам</button>
           <button type="button" class="sub-tab" id="report-group-site" data-group="site">По объектам</button>
+          <button type="button" class="sub-tab hidden" id="report-group-user" data-group="user">По сотрудникам</button>
         </div>
-        <textarea class="input-field report-preview-area mt-10" id="report-preview-text" rows="11" readonly></textarea>
+        <textarea class="input-field report-preview-area mt-10" id="report-preview-text" rows="12" readonly></textarea>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" id="btn-close-report-footer">Закрыть</button>
@@ -459,21 +694,55 @@
     </div>
   </div>
 
-  <!-- Нижняя панель навигации (под большой палец) -->
-  <nav class="bottom-nav" aria-label="Основная навигация">
-    <button type="button" class="nav-item active" data-target="view-work">
-      <span class="nav-icon">⏱</span>
-      <span class="nav-label">Выезд</span>
-    </button>
-    <button type="button" class="nav-item" data-target="view-history">
-      <span class="nav-icon">📊</span>
-      <span class="nav-label">Журнал и Отчёт</span>
-    </button>
-    <button type="button" class="nav-item" data-target="view-sites">
-      <span class="nav-icon">🏗️</span>
-      <span class="nav-label">Объекты</span>
-    </button>
-  </nav>
+  <!-- МОДАЛЬНОЕ ОКНО: БЫСТРЫЙ ПЕРЕКЛЮЧАТЕЛЬ АККАУНТОВ -->
+  <div class="modal-backdrop hidden" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="account-modal-title">Аккаунты</h3>
+        <button type="button" class="icon-btn btn-close-modal" id="btn-close-account-modal" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-saved-accounts-list" class="saved-accounts-list"></div>
+        <div class="export-actions mt-12">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-modal-add-account">+ Добавить ещё аккаунт</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-edit-profile">⚙️ Редактировать профиль / сменить пароль</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="btn-modal-logout">🚪 Выйти из текущего аккаунта</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: РЕДАКТИРОВАНИЕ ПРОФИЛЯ И СМЕНА ПАРОЛЯ -->
+  <div class="modal-backdrop hidden" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="profile-modal-title">Профиль и пароль</h3>
+        <button type="button" class="icon-btn btn-close-modal" id="btn-close-profile-modal" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="profile-name-input">Имя</label>
+          <input type="text" class="input-field" id="profile-name-input" autocomplete="name" />
+        </div>
+
+        <hr class="divider mt-14" />
+
+        <p class="card-desc mt-10">Оставьте поля пароля пустыми, если хотите изменить только имя.</p>
+        <div class="form-group mt-10">
+          <label for="profile-current-password">Текущий пароль</label>
+          <input type="password" class="input-field" id="profile-current-password" autocomplete="current-password" />
+        </div>
+        <div class="form-group mt-10">
+          <label for="profile-new-password">Новый пароль (минимум 6 символов)</label>
+          <input type="password" class="input-field" id="profile-new-password" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-profile-modal">Отмена</button>
+        <button type="button" class="btn btn-primary" id="btn-save-profile-modal">💾 Сохранить</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Всплывающее уведомление (Toast) -->
   <div class="toast hidden" id="toast-notification" role="status" aria-live="polite"></div>

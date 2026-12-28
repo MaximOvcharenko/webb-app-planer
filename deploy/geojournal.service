@@ -1,0 +1,17 @@
+[Unit]
+Description=GeoJournal Online PWA & API Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/geojournal
+EnvironmentFile=-/opt/geojournal/.env
+ExecStart=/usr/bin/node /opt/geojournal/server/server.js
+Restart=always
+RestartSec=3
+User=geojournal
+Group=geojournal
+
+[Install]
+WantedBy=multi-user.target

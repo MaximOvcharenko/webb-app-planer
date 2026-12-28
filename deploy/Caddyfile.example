@@ -1,0 +1,7 @@
+# Пример конфигурации Caddy для автоматического HTTPS (Let's Encrypt)
+# Замените geojournal.example.com на ваш домен (или DuckDNS домен)
+# и скопируйте в /etc/caddy/Caddyfile, затем: sudo systemctl reload caddy
+
+geojournal.example.com {
+    reverse_proxy 127.0.0.1:3000
+}

@@ -771,6 +771,60 @@ input[type="time"].input-field {
   gap: 8px;
 }
 
+.workday-km-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.btn-calc-km {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.workday-route-summary {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+
+.dir-site-address {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.site-geo-ok {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+[data-theme="light"] .site-geo-ok {
+  color: var(--success);
+}
+
+.site-geo-warn {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.btn-order-move {
+  padding: 6px 9px;
+}
+
+.btn-order-move:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* Списки записей */
 .today-section {
   margin-top: 18px;
@@ -958,7 +1012,7 @@ input[type="time"].input-field {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 8px;
 }
 
@@ -1151,7 +1205,7 @@ input[type="time"].input-field {
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-color);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   max-width: 600px;
   margin: 0 auto;
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1272,3 +1326,444 @@ input[type="time"].input-field {
   text-overflow: ellipsis;
 }
 
+
+/* === ОНЛАЙН, АВТОРИЗАЦИЯ, АККАУНТЫ И КОМАНДА === */
+.mb-12 { margin-bottom: 12px; }
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Экран авторизации */
+.auth-screen {
+  min-height: 100dvh;
+  padding: 18px 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 18px;
+}
+
+.auth-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.auth-brand {
+  text-align: center;
+  margin-top: 4px;
+}
+
+.auth-brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  margin: 0 auto 10px;
+}
+
+.auth-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.auth-info-banner {
+  background: var(--info-soft);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-size: 0.85rem;
+  margin-top: 10px;
+}
+
+.auth-error {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.server-config-details {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+}
+
+.server-config-details summary {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Кнопка аккаунта и статус синхронизации в шапке */
+.account-pill-btn {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-elevated);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.84rem;
+}
+
+.account-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.sync-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #22c55e;
+}
+
+.sync-dot.syncing {
+  background: #f59e0b;
+  animation: pulse 1.2s infinite;
+}
+
+.sync-dot.offline {
+  background: #94a3b8;
+}
+
+.sync-dot.error {
+  background: #ef4444;
+}
+
+.account-initials {
+  letter-spacing: 0.02em;
+}
+
+/* Баннер офлайн/синхронизации */
+.sync-banner {
+  background: var(--bg-card-elevated);
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.btn-sync-now {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Баннер миграции старых локальных данных */
+.migration-banner {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: var(--bg-card-elevated);
+}
+
+.migration-title {
+  font-size: 0.92rem;
+}
+
+/* Бейдж сотрудника на карточке записи (для руководителя) */
+.entry-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.modal-owner-banner {
+  background: var(--info-soft);
+  color: var(--text-main);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.report-group-tabs.three-cols {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Вкладка Команда / Профиль */
+.account-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-avatar-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 1.15rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-hero-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-hero-name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-hero-email {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--info-soft);
+  color: #38bdf8;
+}
+
+[data-theme="light"] .role-badge {
+  color: var(--info);
+}
+
+.role-badge.admin {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.role-badge.inactive {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.account-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Список сохранённых аккаунтов на устройстве */
+.saved-accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.saved-account-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-card-elevated);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+.saved-account-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.saved-account-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.saved-account-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.saved-account-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.saved-account-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-account-email {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-account-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-remove-saved {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.btn-remove-saved:hover {
+  color: var(--danger);
+}
+
+/* Переключатель настройки регистрации */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-color);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Карточка живого таймера сотрудника в команде */
+.live-timer-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+}
+
+.live-timer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.live-timer-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.live-timer-site {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.live-timer-clock {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent);
+  flex-shrink: 0;
+}

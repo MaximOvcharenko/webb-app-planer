@@ -1,0 +1,13 @@
+{
+  "name": "geojournal-online",
+  "version": "2.0.0",
+  "description": "ГеоЖурнал — онлайн полевой журнал геодезиста с поддержкой команды и нескольких аккаунтов",
+  "private": true,
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
